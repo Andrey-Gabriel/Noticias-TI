@@ -38,10 +38,6 @@
   :focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
 
   /* Topo: data, marca e busca */
-  .util { background: var(--faint); border-bottom: 1px solid var(--rule); font-size: 13px; color: var(--muted); }
-  .util .wrap { display: flex; align-items: center; gap: 16px; min-height: 34px; }
-  .util .esp { margin-left: auto; }
-  .util button { border: 0; background: none; color: var(--ink); font: inherit; font-weight: 500; cursor: pointer; padding: 6px 0; }
   .marca .wrap { display: flex; align-items: center; gap: 24px; padding-top: 18px; padding-bottom: 18px; flex-wrap: wrap; }
   .logo { display: flex; align-items: center; gap: 10px; font-family: var(--serif); font-weight: 700; font-size: 40px; letter-spacing: -.02em; line-height: 1; }
   .logo b { background: var(--accent); color: #fff; padding: 4px 9px 5px; border-radius: 3px; font-size: 34px; }
@@ -158,14 +154,6 @@
 </style>
 </head>
 <body>
-<div class="util">
-  <div class="wrap">
-    <span id="hoje"></span>
-    <span class="esp">Atualizado às <b id="atualizado"></b></span>
-    <button id="tema" type="button" aria-label="Alternar entre tema claro e escuro">Tema</button>
-  </div>
-</div>
-
 <header class="marca">
   <div class="wrap">
     <a class="logo" href="./" aria-label="TI News, página inicial"><b>TI</b>News</a>
@@ -194,7 +182,6 @@
 
 <script>
 const DADOS = __NOTICIAS_JSON__;
-const ATUALIZADO = "__ATUALIZADO__";
 
 // Ordem das seções e cor de cada uma. Categorias novas que aparecerem nos dados entram no fim.
 const CORES = {
@@ -474,22 +461,6 @@ $("#busca").addEventListener("input", (e) => {
   timer = setTimeout(() => { estado.busca = e.target.value; estado.pagina = 1; render(); }, 200);
 });
 
-$("#tema").onclick = () => {
-  const root = document.documentElement;
-  const escuro = root.dataset.theme
-    ? root.dataset.theme === "dark"
-    : matchMedia("(prefers-color-scheme: dark)").matches;
-  root.dataset.theme = escuro ? "light" : "dark";
-  try { localStorage.setItem("tema", root.dataset.theme); } catch (e) {}
-};
-try {
-  const salvo = localStorage.getItem("tema");
-  if (salvo === "dark" || salvo === "light") document.documentElement.dataset.theme = salvo;
-} catch (e) {}
-
-const agora = new Date(ATUALIZADO);
-$("#hoje").textContent = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-$("#atualizado").textContent = agora.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 montarFiltros();
 render();
 </script>
