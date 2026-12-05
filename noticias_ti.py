@@ -45,7 +45,8 @@ DetectorFactory.seed = 0  # deixa a detecção de idioma determinística
 # ---------------------------------------------------------------------------
 
 # (nome exibido, URL do feed, categoria). Adicione ou remova à vontade.
-# Categorias usadas no site: Programação, Tecnologia, Segurança, IA, Startups
+# Categorias usadas no site: Programação, Cloud e DevOps, Segurança, IA, Open Source,
+# Tecnologia, Startups (a cor de cada uma fica em template.html, no objeto CORES).
 FEEDS = [
     # Português
     ("TabNews", "https://www.tabnews.com.br/recentes/rss", "Programação"),
@@ -53,20 +54,42 @@ FEEDS = [
     ("Canaltech", "https://canaltech.com.br/rss/", "Tecnologia"),
     ("Olhar Digital", "https://olhardigital.com.br/feed/", "Tecnologia"),
     ("Tecmundo", "https://rss.tecmundo.com.br/feed", "Tecnologia"),
-    # Inglês
+    ("Meio Bit", "https://meiobit.com/feed/", "Tecnologia"),
+    ("Diolinux", "https://diolinux.com.br/feed", "Open Source"),
+    # Programação
     ("Hacker News", "https://hnrss.org/newest?points=50", "Programação"),
     ("InfoQ", "https://feed.infoq.com/", "Programação"),
     ("DEV Community", "https://dev.to/feed", "Programação"),
     ("GitHub Blog", "https://github.blog/feed/", "Programação"),
     ("Stack Overflow Blog", "https://stackoverflow.blog/feed/", "Programação"),
-    ("Ars Technica", "https://feeds.arstechnica.com/arstechnica/technology-lab", "Tecnologia"),
-    ("The Verge", "https://www.theverge.com/rss/tech/index.xml", "Tecnologia"),
-    ("The Register", "https://www.theregister.com/headlines.atom", "Tecnologia"),
-    ("TechCrunch", "https://techcrunch.com/feed/", "Startups"),
+    ("freeCodeCamp", "https://www.freecodecamp.org/news/rss/", "Programação"),
+    ("JetBrains Blog", "https://blog.jetbrains.com/feed/", "Programação"),
+    ("Baeldung (Java)", "https://www.baeldung.com/feed", "Programação"),
+    ("Microsoft Developer", "https://devblogs.microsoft.com/feed/", "Programação"),
+    # Cloud e DevOps
+    ("Cloudflare Blog", "https://blog.cloudflare.com/rss/", "Cloud e DevOps"),
+    ("AWS News Blog", "https://aws.amazon.com/blogs/aws/feed/", "Cloud e DevOps"),
+    ("Google Cloud Blog", "https://cloudblog.withgoogle.com/rss/", "Cloud e DevOps"),
+    ("Docker Blog", "https://www.docker.com/blog/feed/", "Cloud e DevOps"),
+    ("Kubernetes Blog", "https://kubernetes.io/feed.xml", "Cloud e DevOps"),
+    ("The New Stack", "https://thenewstack.io/feed/", "Cloud e DevOps"),
+    # Segurança
     ("Wired Segurança", "https://www.wired.com/feed/category/security/latest/rss", "Segurança"),
     ("Krebs on Security", "https://krebsonsecurity.com/feed/", "Segurança"),
     ("The Hacker News", "https://feeds.feedburner.com/TheHackersNews", "Segurança"),
+    ("BleepingComputer", "https://www.bleepingcomputer.com/feed/", "Segurança"),
+    ("Schneier on Security", "https://www.schneier.com/feed/atom/", "Segurança"),
+    # IA
     ("Hugging Face", "https://huggingface.co/blog/feed.xml", "IA"),
+    ("OpenAI News", "https://openai.com/news/rss.xml", "IA"),
+    # Open Source e Linux
+    ("Phoronix", "https://www.phoronix.com/rss.php", "Open Source"),
+    # Tecnologia e startups
+    ("Ars Technica", "https://feeds.arstechnica.com/arstechnica/technology-lab", "Tecnologia"),
+    ("The Verge", "https://www.theverge.com/rss/tech/index.xml", "Tecnologia"),
+    ("The Register", "https://www.theregister.com/headlines.atom", "Tecnologia"),
+    ("MIT Technology Review", "https://www.technologyreview.com/feed/", "Tecnologia"),
+    ("TechCrunch", "https://techcrunch.com/feed/", "Startups"),
 ]
 
 MAX_POR_FEED = 12                 # no máximo N notícias por fonte em cada execução
@@ -83,6 +106,7 @@ PASTA_SITE = RAIZ / "docs"
 TEMPLATE_SITE = RAIZ / "template.html"
 ARQUIVO_FILA = RAIZ / "fila_email.json"   # notícias aguardando o próximo e-mail diário
 MAX_FILA = 300                            # teto da fila (evita crescer sem limite)
+MAX_EMAIL_POR_FONTE = 8                   # notícias por fonte no e-mail (o resto fica só no portal)
 FUSO_BR = timezone(timedelta(hours=-3))
 
 # Notícias cujo título fala de IA vão para a categoria "IA", seja qual for a fonte.
@@ -510,7 +534,8 @@ def montar_html(por_fonte: dict) -> str:
     )
 
     blocos = []
-    for fonte, noticias in por_fonte.items():
+    for fonte, todas in por_fonte.items():
+        noticias = todas[:MAX_EMAIL_POR_FONTE]  # e-mail muito grande é cortado pelo Gmail
         itens = []
         for n in noticias:
             hora = datetime.fromisoformat(n["data"]).astimezone(FUSO_BR).strftime("%d/%m %H:%M")
@@ -534,11 +559,18 @@ def montar_html(por_fonte: dict) -> str:
                   {resumo}
                 </li>"""
             )
+        restantes = len(todas) - len(noticias)
+        aviso = (
+            f'<p style="color:#888;font-size:13px;margin:0 0 0 18px;">'
+            f"+ {restantes} notícia(s) desta fonte só no portal.</p>"
+            if restantes > 0
+            else ""
+        )
         blocos.append(
             f"""
             <h2 style="font-size:18px;border-bottom:2px solid #eee;padding-bottom:4px;
                 margin-top:28px;">{html.escape(fonte)}</h2>
-            <ul style="padding-left:18px;">{''.join(itens)}</ul>"""
+            <ul style="padding-left:18px;">{''.join(itens)}</ul>{aviso}"""
         )
 
     return f"""<!doctype html>

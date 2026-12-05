@@ -1,12 +1,12 @@
 {
   "name": "TI News",
   "short_name": "TI News",
-  "description": "Notícias de tecnologia e programação, traduzidas para português.",
+  "description": "Notícias de tecnologia, programação, cloud e segurança, em português sempre que possível.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0b57d0",
-  "theme_color": "#0b57d0",
+  "background_color": "#0a1f44",
+  "theme_color": "#0a1f44",
   "lang": "pt-BR",
   "icons": [
     { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }

@@ -4,140 +4,191 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TI News</title>
-<meta name="description" content="Notícias de tecnologia e programação do Brasil e do mundo, em português sempre que possível.">
-<meta name="theme-color" content="#0b57d0">
+<meta name="description" content="Notícias de tecnologia, programação, cloud e segurança do Brasil e do mundo, em português sempre que possível.">
+<meta name="theme-color" content="#0a1f44">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600;700&display=swap">
 <style>
   :root {
-    --bg: #f4f5f7; --card: #ffffff; --text: #14171a; --muted: #636b76;
-    --line: #e3e6ea; --brand: #0b57d0; --chip: #e9edf3; --shadow: 0 1px 3px rgba(0,0,0,.08);
+    --bg: #ffffff; --ink: #0e1726; --muted: #556070; --rule: #d8dde4; --faint: #f0f2f5;
+    --band: #0a1f44; --band-ink: #ffffff; --accent: #d92d20; --link: #1553c7;
+    --serif: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+    --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
   :root[data-theme="dark"] {
-    --bg: #0f1216; --card: #181c22; --text: #eceff3; --muted: #9aa3ae;
-    --line: #272d35; --brand: #7aa7ff; --chip: #232932; --shadow: none;
+    --bg: #0f1722; --ink: #e8edf5; --muted: #9aa7b8; --rule: #263243; --faint: #172131;
+    --band: #081529; --band-ink: #ffffff; --accent: #ff5a4d; --link: #8ab4ff;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #0f1216; --card: #181c22; --text: #eceff3; --muted: #9aa3ae;
-      --line: #272d35; --brand: #7aa7ff; --chip: #232932; --shadow: none;
+      --bg: #0f1722; --ink: #e8edf5; --muted: #9aa7b8; --rule: #263243; --faint: #172131;
+      --band: #081529; --band-ink: #ffffff; --accent: #ff5a4d; --link: #8ab4ff;
     }
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
-  body {
-    margin: 0; background: var(--bg); color: var(--text);
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.4;
-  }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.45; }
   a { color: inherit; text-decoration: none; }
-  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+  a:hover .tit, a.tit:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+  :focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
 
-  /* Cabeçalho */
-  header { position: sticky; top: 0; z-index: 10; background: var(--card); border-bottom: 1px solid var(--line); }
-  .topo { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
-  .logo { font-weight: 800; font-size: 24px; letter-spacing: -.5px; color: var(--brand); }
-  .logo span { color: var(--text); }
-  .data { color: var(--muted); font-size: 13px; display: none; }
-  .busca { flex: 1 1 0; max-width: 360px; min-width: 0; margin-left: auto; }
+  /* Topo: data, marca e busca */
+  .util { background: var(--faint); border-bottom: 1px solid var(--rule); font-size: 13px; color: var(--muted); }
+  .util .wrap { display: flex; align-items: center; gap: 16px; min-height: 34px; }
+  .util .esp { margin-left: auto; }
+  .util button { border: 0; background: none; color: var(--ink); font: inherit; font-weight: 500; cursor: pointer; padding: 6px 0; }
+  .marca .wrap { display: flex; align-items: center; gap: 24px; padding-top: 18px; padding-bottom: 18px; flex-wrap: wrap; }
+  .logo { display: flex; align-items: center; gap: 10px; font-family: var(--serif); font-weight: 700; font-size: 40px; letter-spacing: -.02em; line-height: 1; }
+  .logo b { background: var(--accent); color: #fff; padding: 4px 9px 5px; border-radius: 3px; font-size: 34px; }
+  :root[data-theme="dark"] .logo b { color: #1a0a08; }
+  .lema { margin: 0; color: var(--muted); font-size: 14px; max-width: 36ch; line-height: 1.35; }
+  .controles { display: flex; gap: 10px; margin-left: auto; flex: 1 1 100%; min-width: 0; max-width: 100%; }
+  @media (min-width: 760px) { .controles { flex: 1 1 340px; max-width: 520px; } }
   input[type=search], select {
-    width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line);
-    background: var(--bg); color: var(--text); font: inherit; font-size: 15px;
+    min-width: 0; padding: 9px 12px; border-radius: 4px; border: 1px solid var(--rule);
+    background: var(--bg); color: var(--ink); font: inherit; font-size: 15px;
   }
-  .btn {
-    border: 1px solid var(--line); background: var(--bg); color: var(--text); border-radius: 10px;
-    padding: 8px 11px; font-size: 16px; cursor: pointer;
-  }
-  nav { display: flex; gap: 8px; overflow-x: auto; padding: 0 0 10px; scrollbar-width: none; }
-  nav::-webkit-scrollbar { display: none; }
-  .chip {
-    flex: none; border: 0; background: var(--chip); color: var(--text); padding: 7px 14px;
-    border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
-  }
-  .chip[aria-pressed="true"] { background: var(--brand); color: #fff; }
-  :root[data-theme="dark"] .chip[aria-pressed="true"] { color: #0b1220; }
+  input[type=search] { flex: 1 1 0; width: 0; }
+  select { flex: 0 1 170px; width: 0; min-width: 120px; }
 
-  main { padding: 18px 0 40px; }
-  .filtros { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; }
-  .filtros select { max-width: 240px; }
-  .contagem { color: var(--muted); font-size: 13px; }
-  h2.secao { font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 26px 0 12px; }
-
-  /* Cards */
-  .card {
-    display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line);
-    border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); transition: transform .15s;
+  /* Faixa de seções */
+  .secoes { position: sticky; top: 0; z-index: 20; background: var(--band); }
+  .secoes .wrap { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+  .secoes .wrap::-webkit-scrollbar { display: none; }
+  .sec {
+    flex: none; border: 0; background: none; color: var(--band-ink); opacity: .8; font: inherit; font-weight: 500;
+    font-size: 15px; padding: 14px 14px 11px; border-bottom: 3px solid transparent; cursor: pointer;
   }
-  .card:hover { transform: translateY(-2px); }
-  .media {
-    aspect-ratio: 16 / 9; background: linear-gradient(135deg, var(--cc), color-mix(in srgb, var(--cc) 35%, #000));
-    position: relative; overflow: hidden;
-  }
-  .media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-  .tag { align-self: flex-start; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--cc); }
-  .card h3 { margin: 0; font-size: 17px; line-height: 1.25; overflow-wrap: anywhere; }
-  .resumo { margin: 0; color: var(--muted); font-size: 14px;
-    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .meta { margin-top: auto; padding-top: 4px; color: var(--muted); font-size: 12px; }
+  .sec:hover { opacity: 1; }
+  .sec[aria-pressed="true"] { opacity: 1; font-weight: 600; border-bottom-color: var(--accent); }
+  .secoes :focus-visible { outline-color: #fff; outline-offset: -3px; }
 
-  .grade { display: grid; gap: 16px; grid-template-columns: 1fr; }
-  .hero { display: grid; gap: 16px; grid-template-columns: 1fr; }
-  .hero .principal h3 { font-size: 24px; }
-  .hero .lateral { display: grid; gap: 16px; grid-template-columns: 1fr; }
+  #conteudo { padding-top: 28px; padding-bottom: 56px; }
 
-  @media (min-width: 600px) {
-    .grade { grid-template-columns: repeat(2, 1fr); }
-    .hero .lateral { grid-template-columns: repeat(2, 1fr); }
-    .data { display: block; }
-  }
-  @media (min-width: 960px) {
-    .grade { grid-template-columns: repeat(3, 1fr); }
-    .hero { grid-template-columns: 2fr 1fr; }
-    .hero .lateral { grid-template-columns: 1fr; }
-    .hero .principal h3 { font-size: 30px; }
-    /* a imagem do destaque ocupa a altura que sobrar, sem deixar espaço vazio */
-    .hero .principal .media { aspect-ratio: auto; flex: 1; min-height: 280px; }
-    .hero .principal .body { flex: 0 0 auto; }
-    .hero .lateral .media { aspect-ratio: 2 / 1; }
-    .hero .lateral .resumo { display: none; }
-  }
-  @media (min-width: 1200px) { .grade { grid-template-columns: repeat(4, 1fr); } }
+  /* Pedaços reutilizáveis */
+  .kicker { font-size: 13px; font-weight: 600; color: color-mix(in srgb, var(--cc) 78%, var(--ink)); margin: 0 0 4px; }
+  .tit { font-family: var(--serif); font-weight: 600; letter-spacing: -.01em; overflow-wrap: anywhere; margin: 0; }
+  .res { color: var(--muted); margin: 8px 0 0; overflow-wrap: anywhere; }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+  .meta .fonte { color: var(--ink); font-weight: 600; }
+  .meta .idioma { font-size: 11px; font-weight: 600; border: 1px solid var(--muted); border-radius: 3px; padding: 0 4px; line-height: 1.5; }
+  .meta .trad { font-style: italic; }
+  .media { display: block; aspect-ratio: 16 / 9; background: var(--faint); overflow: hidden; margin-bottom: 12px; }
+  .media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .materia { display: block; min-width: 0; }
 
-  .mais { display: block; margin: 26px auto 0; padding: 11px 26px; border-radius: 999px; border: 1px solid var(--line);
-    background: var(--card); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
-  .vazio { text-align: center; color: var(--muted); padding: 60px 0; }
-  footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; padding: 18px 0 30px; }
-  :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+  /* Capa */
+  .capa { display: grid; gap: 32px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .lead .tit { font-size: 30px; line-height: 1.15; font-weight: 700; }
+  .lead .res { font-size: 17px; }
+  .lead .media { aspect-ratio: 16 / 9; }
+  .duas { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--rule); }
+  .duas .tit { font-size: 21px; line-height: 1.2; }
+  .duas .media { aspect-ratio: 16 / 10; }
+
+  .ultimas h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; padding-bottom: 10px; font-family: var(--serif); font-size: 20px; border-bottom: 3px solid var(--accent); }
+  .ultimas h2::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+  .ultimas ol { list-style: none; margin: 0; padding: 0; }
+  .ultimas li { border-bottom: 1px solid var(--rule); }
+  .ultimas li a { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; padding: 11px 0; }
+  .ultimas time { font-family: var(--mono); font-size: 13px; font-weight: 500; color: var(--accent); padding-top: 2px; }
+  :root[data-theme="dark"] .ultimas time { color: var(--accent); }
+  .ultimas .tit { font-family: var(--sans); font-size: 15px; line-height: 1.3; font-weight: 600; letter-spacing: 0; }
+  .ultimas .meta { margin-top: 4px; }
+
+  /* Blocos por seção */
+  .bloco { margin-top: 44px; }
+  .bloco header { border-top: 4px solid var(--cc); padding-top: 8px; margin-bottom: 18px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .bloco h2 { margin: 0; font-family: var(--serif); font-size: 24px; }
+  .bloco header button { border: 0; background: none; color: var(--link); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; padding: 0; }
+  .bloco header button:hover { text-decoration: underline; }
+  .colunas { display: grid; gap: 24px 0; grid-template-columns: minmax(0, 1fr); }
+  .colunas .materia { padding: 0 0 20px; border-bottom: 1px solid var(--rule); }
+  .colunas .tit { font-size: 18px; line-height: 1.22; }
+  .colunas .media { aspect-ratio: 16 / 10; }
+
+  /* Lista de notícias (feed) */
+  .feed-titulo { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin: 52px 0 6px; padding-top: 8px; border-top: 4px solid var(--ink); }
+  .feed-titulo h2 { margin: 0; font-family: var(--serif); font-size: 24px; }
+  .feed-titulo.filtrado { margin-top: 0; border-top-color: var(--cc, var(--ink)); }
+  .feed-titulo.filtrado h2 { font-size: 32px; }
+  .contagem { color: var(--muted); font-size: 14px; }
+  .linha { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 18px 0; border-bottom: 1px solid var(--rule); }
+  .linha .tit { font-size: 21px; line-height: 1.2; }
+  .linha .res { font-size: 15px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .linha .media { aspect-ratio: 16 / 10; margin: 0; }
+  .linha.com-img { grid-template-columns: minmax(0, 1fr) 112px; }
+  .mais { display: block; margin: 28px auto 0; padding: 11px 28px; border-radius: 4px; border: 1px solid var(--ink); background: none; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+  .mais:hover { background: var(--ink); color: var(--bg); }
+  .vazio { text-align: center; color: var(--muted); padding: 70px 0; font-size: 17px; }
+
+  footer { border-top: 4px solid var(--band); background: var(--faint); color: var(--muted); font-size: 13px; padding: 22px 0 34px; }
+  footer p { margin: 0 0 10px; max-width: 80ch; }
+
+  @media (max-width: 639px) {
+    /* no celular, só a primeira matéria de cada seção leva imagem (rolagem mais curta) */
+    .colunas .materia:not(:first-child) .media { display: none; }
+  }
+  @media (min-width: 640px) {
+    .duas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+    .colunas { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+    .linha.com-img { grid-template-columns: minmax(0, 1fr) 190px; gap: 20px; }
+    .linha .tit { font-size: 23px; }
+    .lead .tit { font-size: 36px; }
+  }
+  @media (min-width: 980px) {
+    .capa { grid-template-columns: minmax(0, 1fr) 340px; gap: 40px; }
+    .lead .tit { font-size: 42px; line-height: 1.1; }
+    .lead .media { aspect-ratio: 2 / 1; }
+    .lead .res { font-size: 18px; }
+    .ultimas { border-left: 1px solid var(--rule); padding-left: 32px; }
+    .colunas { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 36px; }
+    .colunas .materia { position: relative; padding: 0 0 4px; border-bottom: 0; }
+    .colunas .materia + .materia::before { content: ""; position: absolute; left: -18px; top: 0; bottom: 0; width: 1px; background: var(--rule); }
+    .linha.com-img { grid-template-columns: minmax(0, 1fr) 190px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sec { transition: opacity .15s; }
+  }
 </style>
 </head>
 <body>
-<header>
+<div class="util">
   <div class="wrap">
-    <div class="topo">
-      <a class="logo" href="./" aria-label="TI News, início">TI<span>News</span></a>
-      <span class="data" id="hoje"></span>
-      <div class="busca"><input type="search" id="busca" placeholder="Buscar notícias…" aria-label="Buscar notícias"></div>
-      <button class="btn" id="tema" type="button" aria-label="Alternar tema claro/escuro" title="Alternar tema">🌓</button>
+    <span id="hoje"></span>
+    <span class="esp">Atualizado às <b id="atualizado"></b></span>
+    <button id="tema" type="button" aria-label="Alternar entre tema claro e escuro">Tema</button>
+  </div>
+</div>
+
+<header class="marca">
+  <div class="wrap">
+    <a class="logo" href="./" aria-label="TI News, página inicial"><b>TI</b>News</a>
+    <p class="lema">Tecnologia, programação, cloud e segurança, em português sempre que possível.</p>
+    <div class="controles">
+      <input type="search" id="busca" placeholder="Buscar notícias" aria-label="Buscar notícias">
+      <select id="fonte" aria-label="Filtrar por fonte"></select>
     </div>
-    <nav id="categorias" aria-label="Categorias"></nav>
   </div>
 </header>
 
-<main class="wrap">
-  <div class="filtros">
-    <select id="fonte" aria-label="Filtrar por fonte"></select>
-    <span class="contagem" id="contagem"></span>
-  </div>
-  <div id="destaques"></div>
-  <div id="lista"></div>
-  <button class="mais" id="mais" type="button" hidden>Carregar mais notícias</button>
-</main>
+<nav class="secoes" aria-label="Seções">
+  <div class="wrap" id="secoes"></div>
+</nav>
+
+<main class="wrap" id="conteudo"></main>
 
 <footer>
   <div class="wrap">
-    Atualizado em <span id="atualizado"></span>. Notícias em outros idiomas são traduzidas automaticamente
-    quando possível; as que ainda não foram traduzidas aparecem no idioma original, com a etiqueta
-    "original em…". Abra o link da fonte em caso de dúvida. Todo o conteúdo pertence às fontes citadas.
+    <p>Notícias em outros idiomas são traduzidas automaticamente quando possível; as que ainda não foram
+    traduzidas aparecem no idioma original, com a sigla do idioma (como EN). Abra o link da fonte em caso de
+    dúvida. Todo o conteúdo pertence às fontes citadas.</p>
+    <p id="fontes"></p>
   </div>
 </footer>
 
@@ -145,8 +196,13 @@
 const DADOS = __NOTICIAS_JSON__;
 const ATUALIZADO = "__ATUALIZADO__";
 
-const CORES = { "Programação": "#0b57d0", "Tecnologia": "#7c3aed", "Segurança": "#dc2626", "IA": "#059669", "Startups": "#d97706" };
-const POR_PAGINA = 24;
+// Ordem das seções e cor de cada uma. Categorias novas que aparecerem nos dados entram no fim.
+const CORES = {
+  "Programação": "#1553c7", "Cloud e DevOps": "#0b7f77", "Segurança": "#c8261b", "IA": "#2f7d32",
+  "Open Source": "#b45309", "Tecnologia": "#3b4a63", "Startups": "#a1245f",
+};
+const ORDEM = Object.keys(CORES);
+const POR_PAGINA = 20;
 const estado = { cat: "Todas", fonte: "", busca: "", pagina: 1 };
 
 const $ = (s) => document.querySelector(s);
@@ -160,47 +216,102 @@ function el(tag, cls, texto) {
   return e;
 }
 const urlSegura = (u) => (/^https?:\/\//i.test(u || "") ? u : "");
+const corDe = (cat) => CORES[cat] || "#3b4a63";
 
-function tempo(iso) {
+function relativo(iso) {
   const diff = (new Date(iso) - Date.now()) / 1000, abs = Math.abs(diff);
   const rtf = new Intl.RelativeTimeFormat("pt-BR", { numeric: "auto" });
   if (abs < 3600) return rtf.format(Math.round(diff / 60), "minute");
   if (abs < 86400) return rtf.format(Math.round(diff / 3600), "hour");
   return rtf.format(Math.round(diff / 86400), "day");
 }
-
+function horario(iso) {
+  const d = new Date(iso), hoje = new Date();
+  const hm = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  if (d.toDateString() === hoje.toDateString()) return hm;
+  return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+}
 function nomeIdioma(codigo) {
   try { return new Intl.DisplayNames(["pt-BR"], { type: "language" }).of(codigo.split("-")[0]) || codigo; }
   catch (e) { return codigo; }
 }
 
-function card(n, tipo) {
-  const a = el("a", "card " + (tipo || ""));
+function meta(n, comRelativo) {
+  const m = el("div", "meta");
+  m.append(el("span", "fonte", n.fonte));
+  if (comRelativo) m.append(el("span", "", relativo(n.data)));
+  if (n.traduzida) {
+    const t = el("span", "trad", "traduzida");
+    t.title = "Traduzida automaticamente";
+    m.append(t);
+  } else if (n.idioma && n.idioma !== "pt") {
+    const i = el("span", "idioma", n.idioma.split("-")[0].toUpperCase());
+    i.title = "Original em " + nomeIdioma(n.idioma);
+    m.append(i);
+  }
+  return m;
+}
+
+function imagem(n) {
+  const src = urlSegura(n.imagem);
+  if (!src) return null;
+  const media = el("span", "media");
+  const img = new Image();
+  img.loading = "lazy"; img.alt = ""; img.referrerPolicy = "no-referrer";
+  img.onerror = () => { media.remove(); const p = img.closest && img.closest(".linha"); if (p) p.classList.remove("com-img"); };
+  img.src = src;
+  media.append(img);
+  return media;
+}
+
+function link(n, cls) {
+  const a = el("a", "materia " + (cls || ""));
   a.href = urlSegura(n.link) || "#";
   a.target = "_blank";
   a.rel = "noopener noreferrer";
-  a.style.setProperty("--cc", CORES[n.categoria] || "#475569");
+  a.style.setProperty("--cc", corDe(n.categoria));
+  return a;
+}
 
-  const media = el("div", "media");
-  const src = urlSegura(n.imagem);
-  if (src) {
-    const img = new Image();
-    img.loading = "lazy"; img.alt = ""; img.referrerPolicy = "no-referrer";
-    img.onerror = () => img.remove();
-    img.src = src;
-    media.append(img);
+// Matéria com imagem em cima (destaque, matérias ao lado e colunas das seções).
+function materia(n, opcoes) {
+  const a = link(n, opcoes.classe);
+  const img = imagem(n);
+  if (img) a.append(img);
+  a.append(el("p", "kicker", n.categoria));
+  a.append(el("h3", "tit", n.titulo));
+  if (opcoes.resumo && n.resumo) a.append(el("p", "res", n.resumo));
+  a.append(meta(n, true));
+  return a;
+}
+
+function itemUltimas(n) {
+  const li = el("li");
+  const a = link(n);
+  const t = el("time", "", horario(n.data));
+  t.dateTime = n.data;
+  const corpo = el("div");
+  corpo.append(el("span", "tit", n.titulo));
+  corpo.append(meta(n, false));
+  a.append(t, corpo);
+  li.append(a);
+  return li;
+}
+
+function linha(n) {
+  const a = link(n, "linha");
+  const img = imagem(n);
+  const texto = el("div");
+  texto.append(el("p", "kicker", n.categoria));
+  texto.append(el("h3", "tit", n.titulo));
+  if (n.resumo) texto.append(el("p", "res", n.resumo));
+  texto.append(meta(n, true));
+  a.append(texto);
+  if (img) {
+    img.classList.add("lateral");
+    a.classList.add("com-img");
+    a.append(img);
   }
-  a.append(media);
-
-  const corpo = el("div", "body");
-  corpo.append(el("span", "tag", n.categoria));
-  corpo.append(el("h3", "", n.titulo));
-  if (n.resumo) corpo.append(el("p", "resumo", n.resumo));
-  const etiqueta = n.traduzida
-    ? " · 🌐 traduzida"
-    : (n.idioma && n.idioma !== "pt" ? " · 🌐 original em " + nomeIdioma(n.idioma) : "");
-  corpo.append(el("div", "meta", n.fonte + " · " + tempo(n.data) + etiqueta));
-  a.append(corpo);
   return a;
 }
 
@@ -213,59 +324,148 @@ function filtrar() {
   );
 }
 
+function feed(lista, titulo, filtrado) {
+  const frag = document.createDocumentFragment();
+  const cab = el("div", "feed-titulo" + (filtrado ? " filtrado" : ""));
+  if (filtrado && estado.cat !== "Todas") cab.style.setProperty("--cc", corDe(estado.cat));
+  cab.append(el("h2", "", titulo));
+  cab.append(el("span", "contagem", lista.length + (lista.length === 1 ? " notícia" : " notícias")));
+  frag.append(cab);
+  let mostradas = 0;
+  const botao = el("button", "mais", "Carregar mais notícias");
+  botao.type = "button";
+  const mostrarMais = () => {
+    lista.slice(mostradas, mostradas + POR_PAGINA).forEach((n) => botao.before(linha(n)));
+    mostradas = Math.min(lista.length, mostradas + POR_PAGINA);
+    botao.hidden = mostradas >= lista.length;
+  };
+  botao.onclick = mostrarMais;
+  frag.append(botao);
+  mostrarMais();
+  return frag;
+}
+
+let rodada = 0;
+
 function render() {
+  const minha = ++rodada;
+  const raiz = $("#conteudo");
+  raiz.replaceChildren();
   const lista = filtrar();
-  const destaques = $("#destaques"), area = $("#lista");
-  destaques.replaceChildren(); area.replaceChildren();
-  $("#contagem").textContent = lista.length + (lista.length === 1 ? " notícia" : " notícias");
 
   if (!lista.length) {
-    area.append(el("div", "vazio", "Nenhuma notícia encontrada."));
-    $("#mais").hidden = true;
+    raiz.append(el("div", "vazio", "Nenhuma notícia encontrada. Tente outra busca ou outra seção."));
     return;
   }
 
-  let resto = lista;
   const semFiltro = estado.cat === "Todas" && !estado.fonte && !estado.busca;
-  if (semFiltro && lista.length >= 3) {
-    const principal = lista.slice(0, 12).find((n) => urlSegura(n.imagem)) || lista[0];
-    const laterais = lista.filter((n) => n !== principal).slice(0, 2);
-    const hero = el("div", "hero");
-    hero.append(card(principal, "principal"));
-    const lat = el("div", "lateral");
-    laterais.forEach((n) => lat.append(card(n)));
-    hero.append(lat);
-    destaques.append(hero);
-    resto = lista.filter((n) => n !== principal && !laterais.includes(n));
-    if (resto.length) destaques.append(el("h2", "secao", "Últimas notícias"));
+  if (!semFiltro || lista.length < 8) {
+    const titulo = estado.busca ? "Resultado da busca" : (estado.cat !== "Todas" ? estado.cat : (estado.fonte || "Notícias"));
+    raiz.append(feed(lista, titulo, true));
+    return;
   }
+  montarInicio(lista, raiz, minha);
+}
 
-  const visiveis = resto.slice(0, POR_PAGINA * estado.pagina);
-  const grade = el("div", "grade");
-  visiveis.forEach((n) => grade.append(card(n)));
-  area.append(grade);
-  $("#mais").hidden = visiveis.length >= resto.length;
+async function montarInicio(lista, raiz, minha) {
+  // Capa: destaque, duas matérias, coluna "Últimas".
+  const usados = new Set();
+  const usar = (n) => { usados.add(n.id); return n; };
+  const lead = usar(lista.slice(0, 15).find((n) => urlSegura(n.imagem)) || lista[0]);
+  const candidatas = lista.filter((n) => !usados.has(n.id));
+  const comImg = candidatas.slice(0, 20).filter((n) => urlSegura(n.imagem));
+  const duas = (comImg.length >= 2 ? comImg : candidatas).slice(0, 2).map(usar);
+  const candidatasUltimas = lista.filter((n) => !usados.has(n.id)).slice(0, 14);
+
+  const capa = el("section", "capa");
+  capa.setAttribute("aria-label", "Destaques");
+  const principal = el("div", "principal");
+  principal.append(materia(lead, { classe: "lead", resumo: true }));
+  const grupo = el("div", "duas");
+  duas.forEach((n) => grupo.append(materia(n, { resumo: false })));
+  principal.append(grupo);
+  capa.append(principal);
+
+  const aside = el("aside", "ultimas");
+  aside.setAttribute("aria-label", "Últimas notícias");
+  aside.append(el("h2", "", "Últimas notícias"));
+  const ol = el("ol");
+  candidatasUltimas.forEach((n) => ol.append(itemUltimas(n)));
+  aside.append(ol);
+  capa.append(aside);
+  raiz.append(capa);
+
+  // No computador, a lista "Últimas" termina na mesma altura da coluna principal (sem buraco em branco).
+  // No celular ela fica com 8 itens.
+  if (matchMedia("(min-width: 980px)").matches) {
+    await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]);
+    if (minha !== rodada) return;
+    const ajustar = () => {
+      if (minha !== rodada) return;
+      const alvo = principal.offsetHeight;
+      while (ol.children.length > 5 && aside.offsetHeight > alvo) ol.lastElementChild.remove();
+    };
+    ajustar();
+    // Imagens que carregam (ou falham e somem) mudam a altura da coluna principal: ajusta de novo.
+    principal.querySelectorAll("img").forEach((im) => {
+      if (!im.complete) { im.addEventListener("load", ajustar, { once: true }); im.addEventListener("error", () => setTimeout(ajustar, 0), { once: true }); }
+    });
+  } else {
+    while (ol.children.length > 8) ol.lastElementChild.remove();
+  }
+  candidatasUltimas.slice(0, ol.children.length).forEach(usar);
+
+  // Uma faixa por seção, com as notícias que ainda não apareceram.
+  const cats = [...ORDEM, ...[...new Set(DADOS.map((n) => n.categoria))].filter((c) => !ORDEM.includes(c))];
+  cats.forEach((cat) => {
+    const itens = lista.filter((n) => n.categoria === cat && !usados.has(n.id)).slice(0, 4);
+    if (itens.length < 2) return;
+    itens.forEach(usar);
+    const bloco = el("section", "bloco");
+    bloco.style.setProperty("--cc", corDe(cat));
+    const cab = el("header");
+    cab.append(el("h2", "", cat));
+    const ver = el("button", "", "Ver tudo em " + cat);
+    ver.type = "button";
+    ver.onclick = () => selecionarSecao(cat);
+    cab.append(ver);
+    bloco.append(cab);
+    const cols = el("div", "colunas");
+    itens.forEach((n) => cols.append(materia(n, { resumo: false })));
+    bloco.append(cols);
+    raiz.append(bloco);
+  });
+
+  const resto = lista.filter((n) => !usados.has(n.id));
+  if (resto.length) raiz.append(feed(resto, "Mais notícias", false));
+}
+
+function selecionarSecao(cat) {
+  estado.cat = cat; estado.pagina = 1;
+  $("#secoes").querySelectorAll(".sec").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cat === cat)));
+  render();
+  window.scrollTo({ top: 0 });
 }
 
 function montarFiltros() {
-  const cats = ["Todas", ...new Set(DADOS.map((n) => n.categoria))];
-  const nav = $("#categorias");
+  const existentes = new Set(DADOS.map((n) => n.categoria));
+  const cats = ["Todas", ...ORDEM.filter((c) => existentes.has(c)), ...[...existentes].filter((c) => !ORDEM.includes(c))];
+  const nav = $("#secoes");
   cats.forEach((c) => {
-    const b = el("button", "chip", c);
+    const b = el("button", "sec", c === "Todas" ? "Início" : c);
     b.type = "button";
+    b.dataset.cat = c;
     b.setAttribute("aria-pressed", String(c === estado.cat));
-    b.onclick = () => {
-      estado.cat = c; estado.pagina = 1;
-      nav.querySelectorAll(".chip").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-      render();
-    };
+    b.onclick = () => selecionarSecao(c);
     nav.append(b);
   });
 
   const sel = $("#fonte");
   sel.append(new Option("Todas as fontes", ""));
-  [...new Set(DADOS.map((n) => n.fonte))].sort().forEach((f) => sel.append(new Option(f, f)));
-  sel.onchange = () => { estado.fonte = sel.value; estado.pagina = 1; render(); };
+  const fontes = [...new Set(DADOS.map((n) => n.fonte))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+  fontes.forEach((f) => sel.append(new Option(f, f)));
+  sel.onchange = () => { estado.fonte = sel.value; render(); };
+  $("#fontes").textContent = "Fontes: " + fontes.join(", ") + ".";
 }
 
 let timer;
@@ -273,7 +473,6 @@ $("#busca").addEventListener("input", (e) => {
   clearTimeout(timer);
   timer = setTimeout(() => { estado.busca = e.target.value; estado.pagina = 1; render(); }, 200);
 });
-$("#mais").onclick = () => { estado.pagina++; render(); };
 
 $("#tema").onclick = () => {
   const root = document.documentElement;
@@ -288,8 +487,9 @@ try {
   if (salvo === "dark" || salvo === "light") document.documentElement.dataset.theme = salvo;
 } catch (e) {}
 
-$("#hoje").textContent = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
-$("#atualizado").textContent = new Date(ATUALIZADO).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+const agora = new Date(ATUALIZADO);
+$("#hoje").textContent = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+$("#atualizado").textContent = agora.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 montarFiltros();
 render();
 </script>
