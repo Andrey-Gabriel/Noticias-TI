@@ -1,7 +1,7 @@
 # Portal de notícias de TI
 
 Portal estilo G1/CNN com notícias de tecnologia e programação do Brasil e do mundo.
-Tudo que estiver em outro idioma é traduzido para português do Brasil. O mesmo script
+Tudo que estiver em outro idioma é traduzido para português do Brasil quando possível. O mesmo script
 também pode mandar um resumo por e-mail.
 
 - Funciona em celular, tablet e computador (layout responsivo, modo claro/escuro)
@@ -51,8 +51,10 @@ Nunca coloque a chave dentro de arquivos do projeto nem em prints/conversas.
 
 **Cota:** a cada execução o script mostra quanto da cota do mês já foi usada. Ele envia só o título
 e os primeiros 200 caracteres do resumo, e ignora o resumo inútil do Hacker News. Se a cota acabar
-(ou a chave falhar), ele tenta o Google Tradutor naquela execução e, se este também falhar, deixa as
-notícias em outro idioma para a próxima execução. Para gastar menos, reduza `MAX_POR_FEED` ou
+(ou a chave falhar), ele tenta o Google Tradutor naquela execução e, se este também falhar, a notícia
+entra no site no idioma original, com a etiqueta "original em inglês" (ou o idioma que for). Com a chave
+do DeepL ativa, nas execuções seguintes o script traduz até 40 dessas notícias por vez
+(`MAX_RETRADUCOES`). Para gastar menos, reduza `MAX_POR_FEED` ou
 remova fontes em inglês de `FEEDS`.
 
 ## 4. E-mail (opcional)

@@ -20,6 +20,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Pega a versão mais recente da branch, e não a do momento em que a execução foi
+          # pedida. Evita conflito quando duas execuções seguidas salvam no repositório.
+          ref: ${{ github.ref_name }}
 
       - uses: actions/setup-python@v5
         with:

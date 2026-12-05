@@ -192,11 +192,23 @@ def agrupar_por_fonte(noticias: list) -> dict:
 # ---------------------------------------------------------------------------
 
 
-def eh_portugues(texto: str) -> bool:
+NOMES_IDIOMA = {
+    "en": "inglês", "es": "espanhol", "fr": "francês", "de": "alemão", "it": "italiano",
+    "nl": "holandês", "ru": "russo", "ja": "japonês", "ko": "coreano", "zh-cn": "chinês",
+    "zh-tw": "chinês", "ar": "árabe", "tr": "turco", "pl": "polonês", "sv": "sueco",
+}
+
+
+def detectar_idioma(texto: str) -> str:
+    """Devolve o código do idioma do texto ('pt', 'en', ...). Na dúvida, devolve 'pt' (não traduz)."""
     try:
-        return detect(texto) == "pt"
+        return detect(texto)
     except LangDetectException:
-        return True  # na dúvida, não traduz
+        return "pt"
+
+
+def nome_idioma(codigo: str) -> str:
+    return NOMES_IDIOMA.get(codigo, f"idioma '{codigo}'")
 
 
 INTERVALO_TRADUCAO = {"deepl": 0.2, "google": 0.5}  # segundos entre chamadas, por serviço
@@ -334,7 +346,7 @@ def coletar(vistas: dict, horas: int) -> dict:
             continue
 
         noticias = []
-        pulados = 0
+        sem_traducao = 0
         for e in feed.entries:
             if len(noticias) >= MAX_POR_FEED:
                 break
@@ -352,14 +364,19 @@ def coletar(vistas: dict, horas: int) -> dict:
             if RE_RESUMO_INUTIL.match(resumo):
                 resumo = ""  # evita gastar tradução (e espaço no card) com texto sem informação
 
+            # "idioma" é o idioma do texto que será exibido: 'pt' se já era português ou foi traduzido.
             traduzida = False
-            if not eh_portugues(f"{titulo}. {resumo}"):
+            idioma = detectar_idioma(f"{titulo}. {resumo}")
+            if idioma != "pt":
                 par = traduzir_par(titulo, cortar(resumo, RESUMO_PARA_TRADUZIR))
-                if par is None:
-                    pulados += 1  # não entra no site nem em vistas.json: tenta de novo depois
-                    continue
-                titulo, resumo = par
-                traduzida = True
+                if par is not None:
+                    titulo, resumo = par
+                    traduzida = True
+                    idioma = "pt"
+                else:
+                    # Tradução indisponível: a notícia entra no idioma original, com etiqueta.
+                    # Se houver chave do DeepL, ela é traduzida em uma próxima execução.
+                    sem_traducao += 1
 
             noticias.append(
                 {
@@ -369,14 +386,15 @@ def coletar(vistas: dict, horas: int) -> dict:
                     "link": e.get("link", ""),
                     "data": pub,
                     "traduzida": traduzida,
+                    "idioma": idioma,
                     "imagem": extrair_imagem(e),
                     "fonte": nome,
                     "categoria": categoria_da_noticia(titulo, categoria),
                 }
             )
 
-        if pulados:
-            print(f"  {pulados} notícia(s) de {nome} ficam para a próxima execução (tradução indisponível)")
+        if sem_traducao:
+            print(f"  {sem_traducao} notícia(s) de {nome} entraram no idioma original (tradução indisponível)")
         if noticias:
             resultado[nome] = noticias
 
@@ -406,10 +424,39 @@ def serializar(n: dict, agora: datetime) -> dict:
         "link": n["link"],
         "data": (n["data"] or agora).isoformat(),
         "traduzida": n["traduzida"],
+        "idioma": n.get("idioma", "pt"),
         "imagem": n["imagem"],
         "fonte": n["fonte"],
         "categoria": n["categoria"],
     }
+
+
+MAX_RETRADUCOES = 40  # por execução, para não gastar a cota do DeepL de uma vez
+
+
+def retraduzir_pendentes(noticias: list) -> int:
+    """Traduz notícias que entraram no site em outro idioma por falta de tradução.
+
+    Só tenta com chave do DeepL (o Google Tradutor não oficial bloqueia por excesso de uso).
+    Altera as notícias da lista e devolve quantas foram traduzidas."""
+    if not chave_deepl():
+        return 0
+    pendentes = [
+        n for n in noticias
+        if not n.get("traduzida") and n.get("idioma", "pt") != "pt"
+    ]
+    pendentes.sort(key=lambda n: n["data"], reverse=True)  # as mais recentes primeiro
+    feitas = 0
+    for n in pendentes[:MAX_RETRADUCOES]:
+        if _traducao["falhas"]["deepl"] >= MAX_FALHAS_SEGUIDAS:
+            break  # DeepL indisponível ou sem cota nesta execução
+        par = traduzir_par(n["titulo"], cortar(n["resumo"], RESUMO_PARA_TRADUZIR))
+        if par is None:
+            break
+        n["titulo"], n["resumo"] = par
+        n["traduzida"], n["idioma"] = True, "pt"
+        feitas += 1
+    return feitas
 
 
 def atualizar_site(por_fonte: dict) -> int:
@@ -419,6 +466,10 @@ def atualizar_site(por_fonte: dict) -> int:
     for noticias in por_fonte.values():  # já serializadas
         for n in noticias:
             por_id[n["id"]] = n
+
+    feitas = retraduzir_pendentes(list(por_id.values()))
+    if feitas:
+        print(f"{feitas} notícia(s) que estavam no idioma original foram traduzidas agora")
 
     corte = (agora - timedelta(days=DIAS_NO_SITE)).isoformat()
     lista = [n for n in por_id.values() if n["data"] >= corte]
@@ -463,7 +514,12 @@ def montar_html(por_fonte: dict) -> str:
         itens = []
         for n in noticias:
             hora = datetime.fromisoformat(n["data"]).astimezone(FUSO_BR).strftime("%d/%m %H:%M")
-            etiqueta = " · 🌐 traduzida" if n["traduzida"] else ""
+            if n["traduzida"]:
+                etiqueta = " · 🌐 traduzida"
+            elif n.get("idioma", "pt") != "pt":
+                etiqueta = f" · 🌐 original em {nome_idioma(n['idioma'])}"
+            else:
+                etiqueta = ""
             resumo = (
                 f'<p style="margin:4px 0 0;color:#444;font-size:14px;">{html.escape(n["resumo"])}</p>'
                 if n["resumo"]

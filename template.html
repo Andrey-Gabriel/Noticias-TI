@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TI News</title>
-<meta name="description" content="Notícias de tecnologia e programação do Brasil e do mundo, traduzidas para português.">
+<meta name="description" content="Notícias de tecnologia e programação do Brasil e do mundo, em português sempre que possível.">
 <meta name="theme-color" content="#0b57d0">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -135,8 +135,9 @@
 
 <footer>
   <div class="wrap">
-    Atualizado em <span id="atualizado"></span>. Notícias em outros idiomas são traduzidas automaticamente;
-    abra o link original em caso de dúvida. Todo o conteúdo pertence às fontes citadas.
+    Atualizado em <span id="atualizado"></span>. Notícias em outros idiomas são traduzidas automaticamente
+    quando possível; as que ainda não foram traduzidas aparecem no idioma original, com a etiqueta
+    "original em…". Abra o link da fonte em caso de dúvida. Todo o conteúdo pertence às fontes citadas.
   </div>
 </footer>
 
@@ -168,6 +169,11 @@ function tempo(iso) {
   return rtf.format(Math.round(diff / 86400), "day");
 }
 
+function nomeIdioma(codigo) {
+  try { return new Intl.DisplayNames(["pt-BR"], { type: "language" }).of(codigo.split("-")[0]) || codigo; }
+  catch (e) { return codigo; }
+}
+
 function card(n, tipo) {
   const a = el("a", "card " + (tipo || ""));
   a.href = urlSegura(n.link) || "#";
@@ -190,7 +196,10 @@ function card(n, tipo) {
   corpo.append(el("span", "tag", n.categoria));
   corpo.append(el("h3", "", n.titulo));
   if (n.resumo) corpo.append(el("p", "resumo", n.resumo));
-  corpo.append(el("div", "meta", n.fonte + " · " + tempo(n.data) + (n.traduzida ? " · 🌐 traduzida" : "")));
+  const etiqueta = n.traduzida
+    ? " · 🌐 traduzida"
+    : (n.idioma && n.idioma !== "pt" ? " · 🌐 original em " + nomeIdioma(n.idioma) : "");
+  corpo.append(el("div", "meta", n.fonte + " · " + tempo(n.data) + etiqueta));
   a.append(corpo);
   return a;
 }
